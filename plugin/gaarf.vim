@@ -48,7 +48,25 @@ endfunction
 function! CallGaarfDefault()
 	silent !clear
 	echomsg "Running gaarf command"
-	execute "!" . g:gaarf_cmd . " " . bufname("%") . " --account=" . g:gaarf_account . " --output=console --macro.start_date=:YYYYMMDD-30 --macro.end_date=:YYYYMMDD-1 --loglevel=" . g:gaarf_logging . " --api-version=" . g:gaarf_api_version . " --logger=rich"  . " --ads-config=" . g:gaarf_ads_config
+	if exists("g:gaarf_account")
+	  let l:gaarf_account=g:gaarf_account
+	  echomsg "Default gaarf account" . g:gaarf_account
+	endif
+	if !exists("l:gaarf_account")
+		let l:gaarf_account  = input("Enter value for account: ")
+		if empty(l:gaarf_account)
+		  echoerr "Please specify gaarf_account variable!"
+		endif
+	endif
+	let l:file_path = shellescape(expand('%'))
+	let l:cmd = g:gaarf_cmd . " " . l:file_path
+				\ . " --account=" . l:gaarf_account
+				\ . " --output=console "
+				\ . "--macro.start_date=:YYYYMMDD-30 --macro.end_date=:YYYYMMDD-1 "
+				\ . "--loglevel=" . g:gaarf_logging
+				\ . " --logger=rich"
+				\ . " --ads-config=" . g:gaarf_ads_config
+	execute "!" .  l:cmd
 endfunction
 
 function! CallGaarfBq()
